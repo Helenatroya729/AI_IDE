@@ -17,6 +17,7 @@ try {
 interface IBuildConfig {
     featureFlags: {
         updateSec: number | null
+        isImmediateUpdate?: boolean
     }
 }
 let buildConfig: IBuildConfig = {

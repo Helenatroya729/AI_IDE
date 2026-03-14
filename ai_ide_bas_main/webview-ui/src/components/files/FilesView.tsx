@@ -65,9 +65,18 @@ const FilesView: React.FC<{ onDone?: () => void }> = () => {
   }, [])
 
   const requestDelete = useCallback((file: FileItem) => {
-    const idOrName = file.id || file.filename
-    if (!idOrName) return
-    vscode.postMessage({ type: "files:delete", text: idOrName, values: { projectName: projectName.trim() || undefined } })
+    const fileId = file.id
+    if (!fileId) {
+      setError("Нельзя удалить файл: отсутствует file_id")
+      return
+    }
+
+    const confirmed = window.confirm(`Удалить файл \"${file.filename}\"?`)
+    if (!confirmed) return
+
+    setError(undefined)
+    setNotice(undefined)
+    vscode.postMessage({ type: "files:delete", text: fileId, values: { projectName: projectName.trim() || undefined } })
   }, [projectName])
 
   useEffect(() => {
@@ -233,7 +242,13 @@ const FilesView: React.FC<{ onDone?: () => void }> = () => {
                 </div>
                 <div className="flex items-center gap-2">
                   <button className="btn" onClick={() => requestDownload(f.id || f.filename)}>Скачать</button>
-                  <button className="btn" onClick={() => requestDelete(f)}>Удалить</button>
+                  <button
+                    className="btn"
+                    onClick={() => requestDelete(f)}
+                    disabled={!f.id}
+                    title={f.id ? "Удалить файл" : "Файл нельзя удалить: отсутствует file_id"}>
+                    Удалить
+                  </button>
                 </div>
               </div>
             ))
